@@ -14,7 +14,6 @@ import java.math.BigDecimal;
 @Table(name = "itensrecibo")
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 public class ItemRecibo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
