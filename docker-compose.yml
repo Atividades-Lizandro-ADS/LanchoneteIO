@@ -33,6 +33,13 @@ services:
     depends_on:
       - postgres
 
+  tests:
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /app
+    volumes:
+      - .:/app
+    command:  mvn test
+
   app:
     build:
       context: .
