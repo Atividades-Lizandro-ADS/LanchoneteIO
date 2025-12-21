@@ -8,6 +8,7 @@ import com.lanches.LanchoneteIO.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -24,7 +25,7 @@ public class UsuarioController {
     private UsuarioService userService;
 
     @PostMapping
-    public ResponseEntity<UsuarioDTO> createUser(@RequestBody UsuarioCreateDTO user){
+    public ResponseEntity<UsuarioDTO> createUser(@Valid @RequestBody UsuarioCreateDTO user){
         Usuario newUser = new Usuario();
         newUser.setName(user.getName());
         newUser.setEmail(user.getEmail());
@@ -57,7 +58,7 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UsuarioDTO> updateUser(@PathVariable Long id, @RequestBody UsuarioCreateDTO userUpdateDTO) {
+    public ResponseEntity<UsuarioDTO> updateUser(@PathVariable Long id, @Valid @RequestBody UsuarioCreateDTO userUpdateDTO) {
         Usuario updatedUser = new Usuario();
 
 

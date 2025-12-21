@@ -6,6 +6,7 @@ import com.lanches.LanchoneteIO.dto.ItemCarrinhoDTO;
 import com.lanches.LanchoneteIO.model.Carrinho;
 import com.lanches.LanchoneteIO.model.ItemCarrinho;
 import com.lanches.LanchoneteIO.service.CarrinhoService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,7 +30,7 @@ public class CarrinhoController {
     @PostMapping("/usuario/{userId}/items")
     public ResponseEntity<CarrinhoDTO> addItem(
             @PathVariable Long userId,
-            @RequestBody ItemCarrinhoCreateDTO itemDTO) {
+            @Valid @RequestBody ItemCarrinhoCreateDTO itemDTO) {
         Carrinho cart = cartService.addItem(userId, itemDTO.getProductId(), itemDTO.getQuantity());
         return ResponseEntity.ok(convertToDTO(cart));
     }

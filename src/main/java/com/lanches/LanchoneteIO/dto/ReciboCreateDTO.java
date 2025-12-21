@@ -1,5 +1,6 @@
 package com.lanches.LanchoneteIO.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -8,5 +9,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ReciboCreateDTO {
+    @NotBlank(message = "Endereço é obrigatório")
     private Long userId;
 }

@@ -140,7 +140,6 @@
                     <reportFormat>detailed</reportFormat>
                     <useFile>false</useFile>
                     <trimStackTrace>false</trimStackTrace>
-                    <logTests>true</logTests>
                 </configuration>
             </plugin>
 		</plugins>

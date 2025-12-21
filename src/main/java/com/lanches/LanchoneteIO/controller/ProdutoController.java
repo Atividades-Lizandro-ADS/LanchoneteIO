@@ -4,6 +4,7 @@ import com.lanches.LanchoneteIO.dto.ProdutoCreateDTO;
 import com.lanches.LanchoneteIO.dto.ProdutoDTO;
 import com.lanches.LanchoneteIO.model.Produto;
 import com.lanches.LanchoneteIO.service.ProdutoService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +21,7 @@ public class ProdutoController {
     private ProdutoService prodService;
 
     @PostMapping
-    public ResponseEntity<ProdutoDTO> createProduct(@RequestBody ProdutoCreateDTO produtoCreateDTO) {
+    public ResponseEntity<ProdutoDTO> createProduct(@Valid @RequestBody ProdutoCreateDTO produtoCreateDTO) {
         Produto produto = new Produto();
         produto.setName(produtoCreateDTO.getName());
         produto.setDescription(produtoCreateDTO.getDescription());
@@ -65,7 +66,8 @@ public class ProdutoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProdutoDTO> atualizarProduto(@PathVariable Long id, @RequestBody ProdutoCreateDTO produtoCreateDTO) {
+    public ResponseEntity<ProdutoDTO> atualizarProduto(@PathVariable Long id,
+                                                       @Valid @RequestBody ProdutoCreateDTO produtoCreateDTO) {
         Produto updatedProd = new Produto();
         updatedProd.setName(produtoCreateDTO.getName());
         updatedProd.setDescription(produtoCreateDTO.getDescription());
