@@ -13,8 +13,6 @@ import java.util.Optional;
 public interface ItemCarrinhoRepository extends JpaRepository<ItemCarrinho, Long> {
     List<ItemCarrinho> findByCartId(Long cartId);
 
-    Optional<ItemCarrinho> findByCartIdAndProductId(Long cartId, Long productId);
-
     @Query("SELECT ic FROM ItemCarrinho ic WHERE ic.cart.id = :cartId AND ic.product.id = :productId")
     Optional<ItemCarrinho> searchItemOnCart(
             @Param("cartId") Long cartId,

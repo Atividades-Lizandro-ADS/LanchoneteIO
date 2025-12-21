@@ -42,7 +42,7 @@ public class ProdutoService {
     }
 
     @Transactional
-    public Produto atualizarProduto(Long id, Produto updatedProd) {
+    public Produto updateProduct(Long id, Produto updatedProd) {
         Produto prod = getProductById(id);
 
         if (updatedProd.getPrice().compareTo(BigDecimal.ZERO) <= 0) {

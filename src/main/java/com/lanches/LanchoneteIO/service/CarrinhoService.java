@@ -74,7 +74,7 @@ public class CarrinhoService {
     }
 
     @Transactional
-    public Carrinho atualizarQuantidadeItem(Long usuarioId, Long itemId, Integer newQuantity) {
+    public Carrinho updateItemQuantity(Long usuarioId, Long itemId, Integer newQuantity) {
         Carrinho cart = getCartByUserId(usuarioId);
 
         ItemCarrinho item = cart.getItems().stream()
