@@ -4,6 +4,7 @@ import com.lanches.LanchoneteIO.dto.UsuarioCreateDTO;
 import com.lanches.LanchoneteIO.dto.UsuarioDTO;
 import com.lanches.LanchoneteIO.model.Recibo;
 import com.lanches.LanchoneteIO.model.Usuario;
+import com.lanches.LanchoneteIO.service.KeycloakService;
 import com.lanches.LanchoneteIO.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -15,7 +16,9 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -24,16 +27,29 @@ public class UsuarioController {
     @Autowired
     private UsuarioService userService;
 
-    @PostMapping
-    public ResponseEntity<UsuarioDTO> createUser(@Valid @RequestBody UsuarioCreateDTO user){
-        Usuario newUser = new Usuario();
-        newUser.setName(user.getName());
-        newUser.setEmail(user.getEmail());
-        newUser.setPhoneNumber(user.getPhoneNumber());
-        newUser.setAddress(user.getAddress());
+    @Autowired
+    KeycloakService keycloakService;
 
-        Usuario savedUser = userService.createUser(newUser);
-        return ResponseEntity.status(HttpStatus.CREATED).body(convertToDTO(savedUser));
+    @PostMapping("/public/register")
+    public ResponseEntity<Map<String, String>> createUser(@RequestBody UsuarioCreateDTO userCreateDTO) {
+        String keycloakId = keycloakService.createClientUser(userCreateDTO.getEmail(), userCreateDTO.getPassword());
+
+        Usuario usuario = new Usuario();
+        usuario.setName(userCreateDTO.getName());
+        usuario.setEmail(userCreateDTO.getEmail());
+        usuario.setPhoneNumber(userCreateDTO.getPhoneNumber());
+        usuario.setAddress(userCreateDTO.getAddress());
+        usuario.setKeycloakId(keycloakId);
+        usuario.setPassword(userCreateDTO.getPassword());
+        usuario = userService.createUser(usuario);
+
+        String token = keycloakService.getToken(userCreateDTO.getEmail(), userCreateDTO.getPassword());
+
+        Map<String, String> response = new HashMap<>();
+        response.put("token", token);
+        response.put("email", usuario.getEmail());
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{id}")
