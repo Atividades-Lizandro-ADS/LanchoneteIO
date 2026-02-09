@@ -34,9 +34,14 @@ public class CarrinhoService {
                 .orElseThrow(() -> new RuntimeException("Carrinho Não Encontrado"));
     }
 
+    public Carrinho getCartByKeycloakUserId(String keycloakId){
+        return cartRepository.findByUserKeycloakId(keycloakId)
+                .orElseThrow(() -> new RuntimeException("Carrinho Não Encontrado"));
+    }
+
     @Transactional
-    public Carrinho addItem(Long userId, Long prodId, Integer quantity){
-        Carrinho cart = getCartByUserId(userId);
+    public Carrinho addItem(String keycloakId, Long prodId, Integer quantity){
+        Carrinho cart = getCartByKeycloakUserId(keycloakId);
         Produto prod = produtoService.getProductById(prodId);
 
         produtoService.validateQuantity(quantity, prod.getMaxLimit());
@@ -64,7 +69,7 @@ public class CarrinhoService {
             cartRepository.save(cart);
         }
 
-        return getCartByUserId(userId);
+        return getCartByKeycloakUserId(keycloakId);
     }
 
     @Transactional
@@ -74,8 +79,15 @@ public class CarrinhoService {
     }
 
     @Transactional
-    public Carrinho updateItemQuantity(Long usuarioId, Long itemId, Integer newQuantity) {
-        Carrinho cart = getCartByUserId(usuarioId);
+    public Carrinho removeItemFromCart(String keycloakId, Long productId) {
+        Carrinho carrinho = getCartByKeycloakUserId(keycloakId);
+        itemCartRepository.deleteByCartIdAndProductId(carrinho.getId(), productId);
+        return getCartByKeycloakUserId(keycloakId);
+    }
+
+    @Transactional
+    public Carrinho updateItemQuantity(String keycloakId, Long itemId, Integer newQuantity) {
+        Carrinho cart = getCartByKeycloakUserId(keycloakId);
 
         ItemCarrinho item = cart.getItems().stream()
                 .filter(i -> i.getId().equals(itemId))
@@ -87,7 +99,7 @@ public class CarrinhoService {
         item.setQuantity(newQuantity);
         itemCartRepository.save(item);
 
-        return getCartByUserId(usuarioId);
+        return getCartByKeycloakUserId(keycloakId);
     }
 
     @Transactional
@@ -126,23 +138,24 @@ public class CarrinhoService {
         return getCartByUserId(usuarioId);
     }
 
-    public BigDecimal calcTotal(Long userId) {
-        Carrinho carrinho = getCartByUserId(userId);
+    public BigDecimal calcTotal(String keycloakId) {
+        Carrinho carrinho = getCartByKeycloakUserId(keycloakId);
         return carrinho.getItems().stream()
                 .map(item -> item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public Integer calcTotalItens(Long userId){
-        Carrinho cart = getCartByUserId(userId);
+    public Integer calcTotalItens(String keycloakId){
+        Carrinho cart = getCartByKeycloakUserId(keycloakId);
         return cart.getItems().stream()
                 .mapToInt(ItemCarrinho::getQuantity)
                 .sum();
     }
 
     @Transactional
-    public void clearCart(Long userId) {
-        Carrinho cart = getCartByUserId(userId);
-        cart.getItems().forEach(item -> itemCartRepository.deleteById(item.getId()));
+    public void clearCart(String keycloakId) {
+        Carrinho cart = getCartByKeycloakUserId(keycloakId);
+        cart.getItems().clear();
+        cartRepository.save(cart);
     }
 }

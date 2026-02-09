@@ -18,6 +18,8 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     boolean existsByEmail(String email);
 
+    Optional<Usuario> findByKeycloakId(String keycloakId);
+
     //@Query("SELECT u FROM Usuario u WHERE u.active = true ORDER BY u.createdAt DESC")
     //List<Usuario> listActiveOrdered();
 }

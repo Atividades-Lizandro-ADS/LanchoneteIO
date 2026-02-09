@@ -18,6 +18,8 @@ public interface ReciboRepository extends JpaRepository<Recibo, Long> {
 
     List<Recibo> findByUserIdOrderByCreatedAtAsc(Long userId);
 
+    List<Recibo> findByUserKeycloakIdOrderByCreatedAtDesc(String keycloakId);
+
     @Query("SELECT r FROM Recibo r WHERE r.createdAt BETWEEN :beginDate and :endDate ORDER BY r.createdAt DESC")
     List<Recibo> listReceiptsByPeriod(
             @Param("beginDate") LocalDateTime beginDate,

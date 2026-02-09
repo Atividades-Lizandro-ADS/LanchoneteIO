@@ -12,6 +12,8 @@ import java.util.Optional;
 public interface CarrinhoRepository extends JpaRepository<Carrinho,Long> {
     Optional<Carrinho> findByUserId(Long userId);
 
+    Optional<Carrinho> findByUserKeycloakId(String keicloakId);
+
     @Query("SELECT c FROM Carrinho c WHERE c.user.id = :userId")
     Optional<Carrinho> buscarPorUsuarioId(@Param("userId") Long userId);
 }

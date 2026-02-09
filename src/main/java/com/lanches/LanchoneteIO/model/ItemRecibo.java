@@ -33,5 +33,7 @@ public class ItemRecibo {
     @Column(nullable = false)
     private BigDecimal unitPrice;
 
-
+    public BigDecimal getSubtotal(){
+        return unitPrice.multiply(BigDecimal.valueOf(quantity));
+    }
 }

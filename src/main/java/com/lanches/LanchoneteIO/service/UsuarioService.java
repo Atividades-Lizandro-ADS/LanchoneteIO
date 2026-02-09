@@ -27,8 +27,14 @@ public class UsuarioService {
         return newUser;
     }
 
+
     public Usuario getUserById(Long id) {
         return userRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+    }
+
+    public Usuario getUserByKeycloakId(String keycloakId) {
+        return userRepo.findByKeycloakId(keycloakId)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
     }
 
@@ -42,8 +48,9 @@ public class UsuarioService {
     }
 
     @Transactional
-    public Usuario updateUser(Long id, Usuario updatedUser) {
-        Usuario usuario = getUserById(id);
+    public Usuario updateUser(String keycloakId, Usuario updatedUser) {
+        Usuario usuario = userRepo.findByKeycloakId(keycloakId)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
         usuario.setName(updatedUser.getName());
         usuario.setPhoneNumber(updatedUser.getPhoneNumber());
         usuario.setAddress(updatedUser.getAddress());
@@ -51,7 +58,9 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void deleteUser(Long id) {
-        userRepo.deleteById(id);
+    public void deleteUser(String keycloakId) {
+        Usuario usuario = userRepo.findByKeycloakId(keycloakId)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+        userRepo.delete(usuario);
     }
 }

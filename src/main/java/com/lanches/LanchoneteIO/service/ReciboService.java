@@ -1,5 +1,8 @@
 package com.lanches.LanchoneteIO.service;
 
+import com.lanches.LanchoneteIO.dto.ItemReciboDTO;
+import com.lanches.LanchoneteIO.dto.ProdutoDTO;
+import com.lanches.LanchoneteIO.dto.ReciboDTO;
 import com.lanches.LanchoneteIO.model.*;
 import com.lanches.LanchoneteIO.repository.ItemReciboRepository;
 import com.lanches.LanchoneteIO.repository.ReciboRepository;
@@ -9,6 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Repository
 public class ReciboService {
@@ -25,14 +29,14 @@ public class ReciboService {
     private ItemReciboRepository itemReciboRepository;
 
     @Transactional
-    public Recibo cartCheckout(Long usuarioId) {
-        Carrinho cart = carrinhoService.getCartByUserId(usuarioId);
+    public Recibo cartCheckout(String keycloakId) {
+        Carrinho cart = carrinhoService.getCartByKeycloakUserId(keycloakId);
 
         if (cart.getItems().isEmpty()) {
             throw new RuntimeException("Carrinho vazio, não é possível finalizar a compra");
         }
 
-        Usuario usuario = usuarioService.getUserById(usuarioId);
+        Usuario usuario = usuarioService.getUserByKeycloakId(keycloakId);
 
         Recibo receipt = new Recibo();
         receipt.setUser(usuario);
@@ -55,9 +59,18 @@ public class ReciboService {
         receipt.setTotalValue(totalValue);
         Recibo newReceipt = reciboRepository.save(receipt);
 
-        carrinhoService.clearCart(usuarioId);
+        carrinhoService.clearCart(keycloakId);
 
         return newReceipt;
+    }
+
+    public List<ReciboDTO> listMe(String keycloakId){
+        List<Recibo> recibos = reciboRepository.findByUserKeycloakIdOrderByCreatedAtDesc(keycloakId);
+        List<ReciboDTO> dtos = recibos.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+
+        return dtos;
     }
 
     public Recibo getById(Long id) {
@@ -89,5 +102,118 @@ public class ReciboService {
         return recibo.getItens().stream()
                 .map(item -> item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public ReciboDTO statusToConf(Long id){
+        Recibo rec = reciboRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Recibo não encontrado"));
+
+        if(rec.getStatus() != ReciboStatus.PENDENTE){
+            throw new RuntimeException("Apenas recibos PENDENTES podem ser confirmados. Status atual: " + rec.getStatus());
+        }
+
+        rec.setStatus(ReciboStatus.CONFIRMADO);
+        Recibo updatedRecibo = reciboRepository.save(rec);
+
+        return convertToDTO(updatedRecibo);
+    }
+
+    public ReciboDTO statusToPrep(Long id){
+        Recibo rec = reciboRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Recibo não encontrado"));
+
+        if(rec.getStatus() != ReciboStatus.CONFIRMADO){
+            throw new RuntimeException("Apenas recibos CONFIRMADOS podem ser preparados. Status atual: " + rec.getStatus());
+        }
+
+        rec.setStatus(ReciboStatus.PREPARANDO);
+        Recibo updatedRecibo = reciboRepository.save(rec);
+
+        return convertToDTO(updatedRecibo);
+    }
+
+    public ReciboDTO statusToPro(Long id){
+        Recibo rec = reciboRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Recibo não encontrado"));
+
+        if(rec.getStatus() != ReciboStatus.PREPARANDO){
+            throw new RuntimeException("Apenas recibos EM PREPARADO podem ser prontos. Status atual: " + rec.getStatus());
+        }
+
+        rec.setStatus(ReciboStatus.PRONTO);
+        Recibo updatedRecibo = reciboRepository.save(rec);
+
+        return convertToDTO(updatedRecibo);
+    }
+
+    public ReciboDTO statusToEnt(Long id, String keycloakId){
+        Recibo rec = reciboRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Recibo não encontrado"));
+
+        if(rec.getStatus() != ReciboStatus.PRONTO)
+            throw new RuntimeException("Apenas recibos PRONTOS podem ser entregues. Status atual: " + rec.getStatus());
+
+
+        if(rec.getUser().getKeycloakId() != keycloakId)
+            throw new RuntimeException("Você não pode cancelar um pedido que não te pertence. Status atual: " + rec.getStatus());
+
+        rec.setStatus(ReciboStatus.ENTREGUE);
+        Recibo updatedRecibo = reciboRepository.save(rec);
+
+        return convertToDTO(updatedRecibo);
+    }
+
+    public ReciboDTO statusToCan(Long id){
+        Recibo rec = reciboRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Recibo não encontrado"));
+
+        if(rec.getStatus() == ReciboStatus.ENTREGUE){
+            throw new RuntimeException("Recibos confirmados como ENTREGUES não podem ser cancelados. Status atual: " + rec.getStatus());
+        }
+
+        rec.setStatus(ReciboStatus.CANCELADO);
+        Recibo updatedRecibo = reciboRepository.save(rec);
+
+        return convertToDTO(updatedRecibo);
+    }
+
+    public ReciboDTO convertToDTO(Recibo recibo) {
+        ReciboDTO dto = new ReciboDTO();
+        dto.setId(recibo.getId());
+
+        if (recibo.getUser() != null) {
+            dto.setUserId(recibo.getUser().getId());
+            dto.setUserName(recibo.getUser().getName());
+        }
+
+        if (recibo.getItens() != null) {
+            List<ItemReciboDTO> itemDtos = recibo.getItens().stream()
+                    .map(this::convertItemToDTO)
+                    .collect(Collectors.toList());
+            dto.setItems(itemDtos);
+        }
+
+        dto.setTotalValue(recibo.getTotalValue());
+        dto.setStatus(String.valueOf(recibo.getStatus()));
+        dto.setCreatedAt(recibo.getCreatedAt());
+        dto.setUpdatedAt(recibo.getUpdatedAt());
+
+        return dto;
+    }
+
+    private ItemReciboDTO convertItemToDTO(ItemRecibo item) {
+        ItemReciboDTO dto = new ItemReciboDTO();
+        dto.setId(item.getId());
+        dto.setQuantity(item.getQuantity());
+        dto.setUnitPrice(item.getUnitPrice());
+
+
+        if (item.getProduct() != null) {
+            dto.setProductId(item.getProduct().getId());
+            dto.setProductName(item.getProduct().getName());
+            dto.setSubtotal(item.getSubtotal());
+        }
+
+        return dto;
     }
 }

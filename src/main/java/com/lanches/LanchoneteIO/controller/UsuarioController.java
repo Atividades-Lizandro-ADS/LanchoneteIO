@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -64,32 +66,26 @@ public class UsuarioController {
         return ResponseEntity.ok(convertToDTO(user));
     }
 
-    @GetMapping
-    public ResponseEntity<List<UsuarioDTO>> listActives() {
-        List<Usuario> users = userService.listActives();
-        List<UsuarioDTO> dtos = users.stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(dtos);
-    }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<UsuarioDTO> updateUser(@PathVariable Long id, @Valid @RequestBody UsuarioCreateDTO userUpdateDTO) {
+    @PutMapping("/me")
+    public ResponseEntity<UsuarioDTO> updateUser(@AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody UsuarioCreateDTO userUpdateDTO) {
+        String keycloakId = jwt.getSubject();
+
         Usuario updatedUser = new Usuario();
-
-
         updatedUser.setName(userUpdateDTO.getName());
         updatedUser.setEmail(userUpdateDTO.getEmail());
         updatedUser.setPhoneNumber(userUpdateDTO.getPhoneNumber());
         updatedUser.setAddress(userUpdateDTO.getAddress());
 
-        Usuario updateUserSave = userService.updateUser(id, updatedUser);
+        Usuario updateUserSave = userService.updateUser(keycloakId, updatedUser);
         return ResponseEntity.ok(convertToDTO(updateUserSave));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletarUsuario(@PathVariable Long id) {
-        userService.deleteUser(id);
+    @DeleteMapping()
+    public ResponseEntity<Void> deletarUsuario(@AuthenticationPrincipal Jwt jwt) {
+        String keycloakId = jwt.getSubject();
+        userService.deleteUser(keycloakId);
         return ResponseEntity.noContent().build();
     }
 
