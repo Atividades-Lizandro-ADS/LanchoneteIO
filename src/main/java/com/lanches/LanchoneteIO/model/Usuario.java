@@ -31,10 +31,19 @@ public class Usuario {
     private String phoneNumber;
 
     @Column(nullable = false)
+    String password;
+
+    @Column(nullable = false)
     private String address;
 
     @Column(nullable = false)
     private Boolean active = true;
+
+    @Column(name = "keycloak_id", unique = true)
+    private String keycloakId;
+
+    @Column(nullable = false)
+    private Boolean funcionario = false;
 
     @Column(name = "data_criacao")
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -44,4 +53,6 @@ public class Usuario {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Recibo> receipts = new ArrayList<>();
+
+
 }

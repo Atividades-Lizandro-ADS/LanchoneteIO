@@ -9,6 +9,8 @@ import com.lanches.LanchoneteIO.service.CarrinhoService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -21,52 +23,61 @@ public class CarrinhoController {
     @Autowired
     private CarrinhoService cartService;
 
-    @GetMapping("/usuario/{userId}")
-    public ResponseEntity<CarrinhoDTO> getCart(@PathVariable Long userId) {
-        Carrinho cart = cartService.getCartByUserId(userId);
+    @GetMapping("/usuario")
+    public ResponseEntity<CarrinhoDTO> getCart(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        String keycloakId = jwt.getSubject();
+        Carrinho cart = cartService.getCartByKeycloakUserId(keycloakId);
         return ResponseEntity.ok(convertToDTO(cart));
     }
 
-    @PostMapping("/usuario/{userId}/items")
+    @PostMapping("/usuario/items")
     public ResponseEntity<CarrinhoDTO> addItem(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody ItemCarrinhoCreateDTO itemDTO) {
-        Carrinho cart = cartService.addItem(userId, itemDTO.getProductId(), itemDTO.getQuantity());
+        String keycloakId = jwt.getSubject();
+        Carrinho cart = cartService.addItem(keycloakId, itemDTO.getProductId(), itemDTO.getQuantity());
         return ResponseEntity.ok(convertToDTO(cart));
     }
 
-    @DeleteMapping("/usuario/{userId}/items/{itemId}")
+    @DeleteMapping("/usuario/items/{itemId}")
     public ResponseEntity<CarrinhoDTO> removeItem(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long itemId) {
-        Carrinho carrinho = cartService.removeItemFromCart(userId, itemId);
+        String keycloakId = jwt.getSubject();
+        Carrinho carrinho = cartService.removeItemFromCart(keycloakId, itemId);
         return ResponseEntity.ok(convertToDTO(carrinho));
     }
 
     @PutMapping("/usuario/{userId}/items/{itemId}")
     public ResponseEntity<CarrinhoDTO> updateItemQuantity(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long itemId,
             @RequestParam Integer newQuantity) {
-        Carrinho carrinho = cartService.updateItemQuantity(userId, itemId, newQuantity);
+        String keycloakId = jwt.getSubject();
+        Carrinho carrinho = cartService.updateItemQuantity(keycloakId, itemId, newQuantity);
         return ResponseEntity.ok(convertToDTO(carrinho));
     }
 
-    @GetMapping("/usuario/{userId}/total")
-    public ResponseEntity<BigDecimal> calcTotal(@PathVariable Long userId) {
-        BigDecimal total = cartService.calcTotal(userId);
+    @GetMapping("/usuario/total")
+    public ResponseEntity<BigDecimal> calcTotal(@AuthenticationPrincipal Jwt jwt) {
+        String keycloakId = jwt.getSubject();
+        BigDecimal total = cartService.calcTotal(keycloakId);
         return ResponseEntity.ok(total);
     }
 
-    @GetMapping("/usuario/{userId}/quantidade-itens")
-    public ResponseEntity<Integer> calcTotalItens(@PathVariable Long userId) {
-        Integer totalItems = cartService.calcTotalItens(userId);
+    @GetMapping("/usuario/quantidade-itens")
+    public ResponseEntity<Integer> calcTotalItens(@AuthenticationPrincipal Jwt jwt) {
+        String keycloakId = jwt.getSubject();
+        Integer totalItems = cartService.calcTotalItens(keycloakId);
         return ResponseEntity.ok(totalItems);
     }
 
-    @DeleteMapping("/usuario/{userId}/limpar")
-    public ResponseEntity<Void> clearCart(@PathVariable Long userId) {
-        cartService.clearCart(userId);
+    @DeleteMapping("/usuario/limpar")
+    public ResponseEntity<Void> clearCart(@AuthenticationPrincipal Jwt jwt) {
+        String keycloakId = jwt.getSubject();
+        cartService.clearCart(keycloakId);
         return ResponseEntity.noContent().build();
     }
 

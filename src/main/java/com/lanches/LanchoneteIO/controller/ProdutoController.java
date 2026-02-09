@@ -20,7 +20,7 @@ public class ProdutoController {
     @Autowired
     private ProdutoService prodService;
 
-    @PostMapping
+    @PostMapping("/funcionario")
     public ResponseEntity<ProdutoDTO> createProduct(@Valid @RequestBody ProdutoCreateDTO produtoCreateDTO) {
         Produto produto = new Produto();
         produto.setName(produtoCreateDTO.getName());
@@ -65,7 +65,7 @@ public class ProdutoController {
         return ResponseEntity.ok(dtos);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/funcionario/{id}")
     public ResponseEntity<ProdutoDTO> atualizarProduto(@PathVariable Long id,
                                                        @Valid @RequestBody ProdutoCreateDTO produtoCreateDTO) {
         Produto updatedProd = new Produto();
@@ -79,7 +79,7 @@ public class ProdutoController {
         return ResponseEntity.ok(convertToDTO(produto));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/funcionario/{id}")
     public ResponseEntity<Void> deletarProduto(@PathVariable Long id) {
         prodService.deleteProduct(id);
         return ResponseEntity.noContent().build();
